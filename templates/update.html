@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Editar {{ task.id }} – TaskManager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">
+    <i class="bi bi-pencil-square me-2"></i>Editar
+    <code class="text-primary">{{ task.id }}</code>
+  </h5>
+  <a href="{{ url_for('task_detail', task_id=task.id) }}"
+     class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-x-lg me-1"></i> Cancelar
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Actualizar información</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('update', task_id=task.id) }}">
+
+          <div class="mb-3">
+            <label class="form-label">Título <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control"
+                   value="{{ task.title }}" required maxlength="100">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="description" class="form-control" rows="3"
+                      maxlength="250">{{ task.description }}</textarea>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+              <label class="form-label">Prioridad</label>
+              <select name="priority" class="form-select">
+                <option value="ALTA"  {% if task.priority == 'ALTA'  %}selected{% endif %}>🔴 ALTA</option>
+                <option value="MEDIA" {% if task.priority == 'MEDIA' %}selected{% endif %}>🟡 MEDIA</option>
+                <option value="BAJA"  {% if task.priority == 'BAJA'  %}selected{% endif %}>🟢 BAJA</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label">Estado</label>
+              <select name="status" class="form-select">
+                <option value="pendiente"   {% if task.status == 'pendiente'   %}selected{% endif %}>⏳ Pendiente</option>
+                <option value="en-progreso" {% if task.status == 'en-progreso' %}selected{% endif %}>🔄 En progreso</option>
+                <option value="completada"  {% if task.status == 'completada'  %}selected{% endif %}>✅ Completada</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label">Vencimiento</label>
+              <input type="date" name="due_date" class="form-control"
+                     value="{{ task.due_date }}">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('task_detail', task_id=task.id) }}"
+               class="btn btn-secondary btn-sm">Cancelar</a>
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="bi bi-check-lg me-1"></i> Guardar cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

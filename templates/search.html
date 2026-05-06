@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Buscar Tarea – TaskManager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0"><i class="bi bi-search me-2"></i>Buscar por ID</h5>
+  <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i> Volver
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('search') }}">
+          <label class="form-label">ID de tarea</label>
+          <div class="input-group">
+            <input type="text" name="task_id" class="form-control"
+                   value="{{ query_id }}"
+                   placeholder="Ej: ID001"
+                   maxlength="5"
+                   style="text-transform:uppercase;font-family:monospace;letter-spacing:.08em;">
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-search me-1"></i> Buscar
+            </button>
+          </div>
+          <div class="form-text">Formato: 2 letras + 3 dígitos (ej: ID001)</div>
+        </form>
+      </div>
+    </div>
+
+    {% if searched %}
+      {% if result %}
+      <div class="card border-success">
+        <div class="card-header text-success">
+          <i class="bi bi-check-circle me-1"></i> Tarea encontrada
+        </div>
+        <div class="card-body">
+          <table class="table table-borderless mb-3" style="font-size:.92rem;">
+            <tbody>
+              <tr>
+                <th class="text-muted ps-0" style="width:35%;">ID</th>
+                <td><code class="text-primary fw-bold">{{ result.id }}</code></td>
+              </tr>
+              <tr>
+                <th class="text-muted ps-0">Título</th>
+                <td class="fw-semibold">{{ result.title }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted ps-0">Descripción</th>
+                <td>{{ result.description }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted ps-0">Prioridad</th>
+                <td>
+                  <span class="priority-badge badge-{{ result.priority | lower }}">
+                    {{ result.priority }}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th class="text-muted ps-0">Vencimiento</th>
+                <td><i class="bi bi-calendar3 me-1 text-muted"></i>{{ result.due_date }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('task_detail', task_id=result.id) }}"
+               class="btn btn-primary btn-sm flex-grow-1">
+              <i class="bi bi-eye me-1"></i> Ver detalle
+            </a>
+            <a href="{{ url_for('update', task_id=result.id) }}"
+               class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-pencil me-1"></i> Editar
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="card border-danger">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-exclamation-circle text-danger" style="font-size:2rem;"></i>
+          <p class="mt-2 mb-1 fw-semibold">Tarea no encontrada</p>
+          <p class="text-muted mb-3" style="font-size:.9rem;">
+            No existe ninguna tarea con el ID
+            <code class="text-danger">{{ query_id }}</code>.<br>
+            Verifica que el formato sea correcto (ej: <code>ID001</code>).
+          </p>
+          <a href="{{ url_for('create') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Crear nueva tarea
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+    {% else %}
+    <div class="text-center text-muted py-4">
+      <i class="bi bi-search" style="font-size:2rem;"></i>
+      <p class="mt-2 mb-0">Ingresa un ID para buscar</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  const si = document.querySelector('input[name="task_id"]');
+  if (si) si.addEventListener('input', () => {
+    const pos = si.selectionStart;
+    si.value = si.value.toUpperCase();
+    si.setSelectionRange(pos, pos);
+  });
+</script>
+{% endblock %}
